@@ -1,2 +1,46 @@
-ebook
-this is a test
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f0e6">
+<title>書房</title>
+<meta name="google" content="notranslate">
+<link rel="stylesheet" href="style.css?v=3g">
+</head>
+<body data-theme="paper">
+<header>
+  <b id="home">書房</b>
+  <n id="title"></n>
+  <button id="settings-btn" title="設定">A</button>
+</header>
+<aside id="settings" hidden>
+  <b>閱讀設定</b>
+  <div><n>字體</n><select class="stepper" id="font-family">
+    <option value="system-ui">系統預設</option>
+    <option value="'Microsoft YaHei','PingFang SC',sans-serif">雅黑</option>
+    <option value="'Microsoft JhengHei','Noto Sans SC Black','PingFang TC',sans-serif">黑體</option>
+    <option value="'Microsoft JhengHei UI',sans-serif">微軟圓體</option>
+    <option value="PMingLiU,'Songti TC',serif">宋體</option>
+    <option value="DFKai-SB,'Kaiti TC',Kaiti,serif">楷體</option>
+    <option value="'Noto Sans CJK TC',sans-serif">思源黑體</option>
+    <option value="'Noto Serif CJK TC',serif">思源宋體</option>
+    <option value="PMingLiU,serif">新細明體</option>
+    <option value="ToneOzPY">繁体拼音</option>
+  </select></div>
+  <div><n>字號</n><div class="stepper"><button id="font-down">−</button><output id="font-value">22</output><button id="font-up">+</button></div></div>
+  <div><n>行距</n><div class="stepper"><button id="line-down">−</button><output id="line-value">1.9</output><button id="line-up">+</button></div></div>
+  <div><n>背景</n><div class="themes"><button data-set-theme="light" title="白色"></button><button data-set-theme="paper" title="紙色"></button><button data-set-theme="dark" title="深色"></button></div></div>
+</aside>
+<main>
+  <section id="books"></section>
+  <section id="reader" hidden>
+    <article id="content"></article>
+    <nav><button id="prev">← 上一卷</button><select id="vols"></select><button id="next">下一卷 →</button></nav>
+  </section>
+</main>
+<div id="toast"></div>
+<footer></footer>
+<script src="app.js?v=3f"></script>
+</body>
+</html>
