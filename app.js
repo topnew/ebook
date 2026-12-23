@@ -59,6 +59,13 @@ function applySettings() {
   settings.fontFamily = settings.fontFamily || 'system-ui';
   $(':root').style.setProperty('--font-family', settings.fontFamily);
   $('#font-family').value = settings.fontFamily;
+  settings.bg = ['a.webp', 'b.webp', 'c.webp', 'd.png', 'e.png'].includes(settings.bg) ? settings.bg : 'e.png';
+  $('#bg').style.backgroundImage = `url("${settings.bg}")`;
+  settings.op = (settings.op >= 0 && settings.op <= 100) ? settings.op : 12;
+  $('#bg').style.opacity = settings.op / 100;
+  $('out').textContent = settings.op + '%';
+  $('#settings input').value = settings.op;
+  $$('#settings img').forEach(b => b.classList.toggle('on', b.getAttribute('src') === settings.bg));
   save('ebook.settings', settings);
 }
 function showLibrary() {
@@ -75,25 +82,32 @@ function showBooks() {
     const author = $new('span'); author.className = 'author'; author.textContent = book.author;
     const desc = $new('span'); desc.className = 'desc'; desc.textContent = book.description;
     button.append(name, author, desc);
-    button.addEventListener('click', () => openBook(book.id, 1));
+    button.addEventListener('click', () => openBook(book.id, 0));
     container.append(button);
   }
 }
 async function openBook(id, vol = 1, restore = false) {
   const book = state.books.find(b => b.id === id); if (!book) return toast('找不到這本書');
-  vol = clamp(Math.floor(Number(vol) || 1), 1, Number(book.vol));
+  vol = clamp(Math.floor(Number(vol) || 0), 0, Number(book.vol));
   const path = book.vol == 1
     ? `lib/${book.id}.txt`
     : `lib/${book.id}/${String(vol).padStart(3, '0')}.txt`;
   let text;
   try {
-    const response = await fetch(path);
+    let response = await fetch(path);
+    // If index (000.txt) doesn't exist, fall back to volume 1
+    if (!response.ok && vol === 0) {
+      vol = 1;
+      response = await fetch(`lib/${book.id}/001.txt`);
+    }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     text = await response.text();
-  } catch (error) { toast(`無法載入 ${path}`); return; }
+  } catch (error) {
+    toast(`無法載入 ${path}`); return;
+  }
   state.book = book; state.vol = vol;
   $('#books').hidden = true; $('#reader').hidden = false;
-  $('#title').innerHTML = `<b onclick="openBook('${book.id}',1)">${book.title}</b> · ` + (vol === 1 ? `${book.author} · 共 ${book.vol} 卷` : `第 ${vol} 卷`);
+  $('#title').innerHTML = `<b onclick="openBook('${book.id}',1)">${book.title}</b> · ` + (vol < 2 ? `${book.author}${book.vol > 1 ? ` · 共 ${book.vol} 卷` : ''}` : `第 ${vol} 卷`);
   $('#content').innerHTML = text;
   const select = $('#vols'); select.replaceChildren();
   for (let i = 1; i <= Number(book.vol); i++) {
@@ -101,10 +115,11 @@ async function openBook(id, vol = 1, restore = false) {
   }
   select.value = String(vol);
   $('#prev').disabled = vol <= 1; $('#next').disabled = vol >= Number(book.vol);
-  history.replaceState(null, '', `#${encodeURIComponent(book.id)}/${vol}`);
+  history.replaceState(null, '', `#${encodeURIComponent(book.id)}${vol ? `/${vol}` : ''}`);
   const last = readJSON('ebook.last', {});
   window.scrollTo(0, restore && last.id === id && last.vol === vol ? last.y || 0 : 0);
   save('ebook.last', { id, vol, y: window.scrollY });
+  $('nav').hidden = book.vol == 1;
 }
 function changeVol(n) { if (state.book) openBook(state.book.id, state.vol + n); }
 
@@ -127,12 +142,14 @@ on('click', '#line-down', () => { settings.line = +(settings.line - .1).toFixed(
 on('click', '#line-up', () => { settings.line = +(settings.line + .1).toFixed(1); applySettings(); });
 on('click', '[data-set-theme]', function(){ settings.theme = this.dataset.setTheme; applySettings(); });
 //on('change', '#font-family', function(){ settings.fontFamily = this.value; applySettings(); });
+$('#settings input').oninput = e => { settings.op = e.target.value; applySettings(); };
+on('click', '#settings img', e => { settings.bg = e.target.getAttribute('src'); applySettings(); });
 
 let specialFontLoaded = false;
 async function loadSpecialFont() {
   if (specialFontLoaded) return;
   try {
-    const font = new FontFace( 'ToneOzPY', 'url("./ToneOzPY.ttf")' );
+    const font = new FontFace( 'ToneOzPY', 'url("./ToneOzPyKai.woff2")' );
     await font.load();
     document.fonts.add(font);
     specialFontLoaded = true;

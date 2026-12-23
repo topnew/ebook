@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f0e6">
 <title>書房</title>
 <meta name="google" content="notranslate">
-<link rel="stylesheet" href="style.css?v=3g">
+<link rel="stylesheet" href="style.css?v=3i">
 </head>
 <body data-theme="paper">
 <header>
@@ -14,6 +14,7 @@
   <n id="title"></n>
   <button id="settings-btn" title="設定">A</button>
 </header>
+<div id="bg"></div>
 <aside id="settings" hidden>
   <b>閱讀設定</b>
   <div><n>字體</n><select class="stepper" id="font-family">
@@ -31,16 +32,18 @@
   <div><n>字號</n><div class="stepper"><button id="font-down">−</button><output id="font-value">22</output><button id="font-up">+</button></div></div>
   <div><n>行距</n><div class="stepper"><button id="line-down">−</button><output id="line-value">1.9</output><button id="line-up">+</button></div></div>
   <div><n>背景</n><div class="themes"><button data-set-theme="light" title="白色"></button><button data-set-theme="paper" title="紙色"></button><button data-set-theme="dark" title="深色"></button></div></div>
+  <div><img src="a.webp"><img src="b.webp"><img src="c.webp"><img src="d.png"><img src="e.png" class="on"></div>
+  <div><input type="range" min="0" max="100" value="12"><out>12%</out></div>
 </aside>
 <main>
   <section id="books"></section>
   <section id="reader" hidden>
     <article id="content"></article>
-    <nav><button id="prev">← 上一卷</button><select id="vols"></select><button id="next">下一卷 →</button></nav>
+    <nav hidden><button id="prev">← 上一卷</button><select id="vols"></select><button id="next">下一卷 →</button></nav>
   </section>
 </main>
 <div id="toast"></div>
 <footer></footer>
-<script src="app.js?v=3f"></script>
+<script src="app.js?v=3y"></script>
 </body>
 </html>
